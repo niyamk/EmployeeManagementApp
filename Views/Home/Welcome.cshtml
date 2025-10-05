@@ -1,0 +1,50 @@
+@using EmployeeManagementApp.Extensions
+@model IEnumerable<EmployeeManagementApp.Models.Employee>
+@{
+    ViewData["Title"] = "Employee List";
+}
+
+<div class="container">
+    <h1 class="my-4">Employee Directory</h1>
+
+    <!-- Requirement: Query String Filter Links -->
+    <div class="mb-3">
+        <strong>Filter by Department:</strong>
+        <a asp-action="Welcome" class="btn btn-sm btn-outline-secondary">All</a>
+        <a asp-action="Welcome" asp-route-department="IT" class="btn btn-sm btn-outline-primary">IT</a>
+        <a asp-action="Welcome" asp-route-department="HR" class="btn btn-sm btn-outline-success">HR</a>
+        <a asp-action="Welcome" asp-route-department="Finance" class="btn btn-sm btn-outline-danger">Finance</a>
+        <a asp-action="Welcome" asp-route-department="Marketing" class="btn btn-sm btn-outline-info">Marketing</a>
+    </div>
+
+    <table class="table table-striped table-bordered">
+        <thead class="thead-dark">
+            <tr>
+                <th>ID</th>
+                <th>Full Name</th>
+                <th>Designation</th>
+                <th>Department</th>
+                <th>Years of Experience</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var emp in Model)
+            {
+                <tr>
+                    <td>@emp.Id</td>
+                    <td>@emp.FirstName @emp.MiddleName @emp.LastName</td>
+                    <td>@emp.Designation</td>
+                    <td>@emp.Department</td>
+                    <td>@emp.CalculateYearsOfExperience()</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <!-- Requirement: Hidden Field Example -->
+    <form class="mt-4">
+        <input type="hidden" name="formToken" value="@Guid.NewGuid().ToString()" />
+        <p>This form contains a hidden field with a unique token.</p>
+        <button type="submit" class="btn btn-secondary">Submit Form (Example)</button>
+    </form>
+</div>
