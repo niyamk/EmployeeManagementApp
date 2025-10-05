@@ -1,0 +1,17 @@
+@{
+    ViewData["Title"] = "Login";
+}
+
+<h1>Employee Login</h1>
+<p>Enter an ID to simulate logging in and set your session/cookie.</p>
+
+<form asp-action="Login" method="post">
+    <div class="form-group">
+        <label for="employeeId">Employee ID</label>
+        <input type="number" name="employeeId" class="form-control" placeholder="e.g., 3" required />
+    </div>
+
+    <input type="hidden" name="formToken" value="@Guid.NewGuid().ToString()" />
+
+    <button type="submit" class="btn btn-primary mt-3">Login</button>
+</form>

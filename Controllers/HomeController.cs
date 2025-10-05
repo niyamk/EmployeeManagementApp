@@ -1,85 +1,101 @@
+using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using EmployeeManagementApp.Models;
-using EmployeeManagementApp.Extensions; // Import our extension method namespace
-using System.Collections.Generic;
-using System.Linq;
+using EmployeeManagementApp.Services; // Import the service
 
-namespace EmployeeManagementApp.Controllers
+namespace EmployeeManagementApp.Controllers;
+
+public class HomeController : Controller
 {
-    public class HomeController : Controller
+    private readonly CurrencyService _currencyService;
+
+    // Inject the async service via the constructor
+    public HomeController(CurrencyService currencyService)
     {
-        // Mock data source
-        private readonly List<Employee> _employees;
+        _currencyService = currencyService;
+    }
 
-        public HomeController()
-        {
-            _employees = new List<Employee>
-            {
-                new Manager { Id = 1, FirstName = "Aditi", LastName = "Sharma", Department = "IT", DateOfJoining = new DateTime(2015, 5, 20), TeamSize = 12 },
-                new Clerk { Id = 2, FirstName = "Raj", MiddleName = "Kumar", LastName = "Verma", Department = "HR", DateOfJoining = new DateTime(2022, 1, 15), DeskNumber = "A101" },
-                new Clerk { Id = 3, FirstName = "Priya", LastName = "Singh", Department = "Finance", DateOfJoining = new DateTime(2023, 3, 10), DeskNumber = "B204" },
-                new Manager { Id = 4, FirstName = "Amit", LastName = "Patel", Department = "Finance", DateOfJoining = new DateTime(2018, 11, 5), TeamSize = 8 },
-                new Clerk { Id = 5, FirstName = "Sunita", LastName = "Gupta", Department = "IT", DateOfJoining = new DateTime(2024, 6, 1), DeskNumber = "C305" },
-                new Clerk { Id = 6, FirstName = "Vikram", LastName = "Rathod", Department = "HR", DateOfJoining = new DateTime(2021, 8, 22), DeskNumber = "A102" },
-                new Manager { Id = 7, FirstName = "Neha", MiddleName = "Rani", LastName = "Joshi", Department = "Marketing", DateOfJoining = new DateTime(2019, 2, 14), TeamSize = 10 },
-                new Clerk { Id = 8, FirstName = "Sanjay", LastName = "Mehta", Department = "Marketing", DateOfJoining = new DateTime(2023, 9, 30), DeskNumber = "D401" },
-                new Manager { Id = 9, FirstName = "Kavita", LastName = "Desai", Department = "HR", DateOfJoining = new DateTime(2016, 7, 19), TeamSize = 15 },
-                new Clerk { Id = 10, FirstName = "Arun", LastName = "Kumar", Department = "IT", DateOfJoining = new DateTime(2020, 12, 12), DeskNumber = "C306" }
-            };
+    public async Task<IActionResult> Index()
+    {
+        // Feature: Time-based greeting
+        var hour = DateTime.Now.Hour;
+        if (hour < 12) {
+            ViewBag.Greeting = "Good Morning!";
+        } else if (hour < 17) {
+            ViewBag.Greeting = "Good Afternoon!";
+        } else {
+            ViewBag.Greeting = "Good Evening!";
         }
 
-        public IActionResult Index()
+        // Feature: Async method fetches salary conversion rates
+        ViewBag.Rates = await _currencyService.GetSalaryConversionRatesAsync();
+
+        // Read from Session and Cookie to display
+        ViewBag.EmployeeId = HttpContext.Session.GetInt32("EmployeeId");
+        ViewBag.LastLogin = Request.Cookies["LastLogin"];
+        
+        return View();
+    }
+
+    // Feature: Displays company overview in MyView
+    public IActionResult MyView()
+    {
+        return View();
+    }
+
+    // Feature: Show 10 employees, with department filtering via Query String
+    public IActionResult Welcome(string? department) // The 'department' parameter comes from the query string
+    {
+        var employees = new List<Employee>
         {
-            // --- Requirement: Time-based Greeting & Background ---
-            var hour = DateTime.Now.Hour;
-            string greeting;
-            string officeImage;
+            new Manager { Id = 1, FirstName = "Aditya", LastName = "Sharma", Designation = "Project Manager", Department="Tech", HireDate = new DateTime(2015, 5, 20), TeamSize = 10 },
+            new Clerk { Id = 2, FirstName = "Priya", LastName = "Patel", Designation = "Accountant", Department="Finance", HireDate = new DateTime(2018, 8, 15), DeskNumber = "A-101" },
+            new Employee { Id = 3, FirstName = "Rohan", LastName = "Verma", Designation = "Software Engineer", Department="Tech", HireDate = new DateTime(2021, 2, 10) },
+            new Employee { Id = 4, FirstName = "Sneha", LastName = "Gupta", Designation = "HR Specialist", Department="HR", HireDate = new DateTime(2019, 11, 5) },
+            new Employee { Id = 5, FirstName = "Vikram", LastName = "Singh", Designation = "QA Tester", Department="Tech", HireDate = new DateTime(2022, 1, 30) },
+            new Manager { Id = 6, FirstName = "Anjali", LastName = "Mehta", Designation = "HR Manager", Department="HR", HireDate = new DateTime(2014, 3, 12), TeamSize = 5 },
+            new Employee { Id = 7, FirstName = "Karan", LastName = "Joshi", Designation = "Marketing Exec", Department="Marketing", HireDate = new DateTime(2020, 6, 22) },
+            new Clerk { Id = 8, FirstName = "Meera", LastName = "Desai", Designation = "Finance Clerk", Department="Finance", HireDate = new DateTime(2023, 4, 18), DeskNumber = "A-105" },
+            new Employee { Id = 9, FirstName = "Arjun", LastName = "Reddy", Designation = "DevOps Engineer", Department="Tech", HireDate = new DateTime(2017, 9, 1) },
+            new Employee { Id = 10, FirstName = "Nisha", LastName = "Chopra", Designation = "Content Writer", Department="Marketing", HireDate = new DateTime(2021, 7, 14) },
+        };
 
-            if (hour >= 5 && hour < 12) {
-                greeting = "Good Morning!";
-                officeImage = "/images/morning.jpeg"; // You need to add these images
-            } else if (hour >= 12 && hour < 17) {
-                greeting = "Good Afternoon!";
-                officeImage = "/images/afternoon.webp";
-            } else {
-                greeting = "Good Evening!";
-                officeImage = "/images/evening.jpeg";
-            }
-            ViewData["Greeting"] = greeting;
-            ViewData["BackgroundImage"] = officeImage;
-
-            // --- Requirement: Use Cookies to store last login ---
-            Response.Cookies.Append("LastLoginTime", DateTime.Now.ToString("F"));
-
-            // --- Requirement: Use Session to store employee ID ---
-            HttpContext.Session.SetString("CurrentEmployeeId", "2"); // Storing Raj's ID as an example
-
-            return View();
-        }
-
-        // --- Requirement: Show 10 employees, use Query String for filter ---
-        public IActionResult Welcome(string department) // 'department' comes from the query string
+        // If a department is provided in the URL (e.g., /Home/Welcome?department=Tech), filter the list
+        if (!string.IsNullOrEmpty(department))
         {
-            IEnumerable<Employee> filteredEmployees = _employees;
-
-            if (!string.IsNullOrEmpty(department))
-            {
-                filteredEmployees = _employees.Where(e => e.Department.Equals(department, StringComparison.OrdinalIgnoreCase));
-            }
-
+            var filteredEmployees = employees.Where(e => e.Department.Equals(department, StringComparison.OrdinalIgnoreCase)).ToList();
             return View(filteredEmployees);
         }
 
+        return View(employees); // Return all employees if no filter is applied
+    }
 
-        // --- Requirement: Display company overview in MyView ---
-        public IActionResult MyView()
-        {
-            return View();
-        }
+    // This action shows the login form
+    [HttpGet]
+    public IActionResult Login()
+    {
+        return View();
+    }
 
-        public IActionResult Privacy()
-        {
-            return View();
-        }
+    // This action handles the form submission
+    [HttpPost]
+    public IActionResult Login(int employeeId, string formToken)
+    {
+        // Feature: Use Cookies to store last login
+        Response.Cookies.Append("LastLogin", DateTime.Now.ToString("g"));
+
+        // Feature: Use Session for employee ID
+        HttpContext.Session.SetInt32("EmployeeId", employeeId);
+        
+        // Here you would validate the formToken
+        Console.WriteLine($"Received Form Token: {formToken}");
+
+        return RedirectToAction("Index");
+    }
+
+    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+    public IActionResult Error()
+    {
+        return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
     }
 }

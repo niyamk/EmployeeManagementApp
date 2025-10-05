@@ -94,3 +94,4 @@ E:\clg_files\sem 5\dotnet\EmployeeManagementApp\obj\Debug\net9.0\refint\Employee
 E:\clg_files\sem 5\dotnet\EmployeeManagementApp\obj\Debug\net9.0\EmployeeManagementApp.pdb
 E:\clg_files\sem 5\dotnet\EmployeeManagementApp\obj\Debug\net9.0\EmployeeManagementApp.genruntimeconfig.cache
 E:\clg_files\sem 5\dotnet\EmployeeManagementApp\obj\Debug\net9.0\ref\EmployeeManagementApp.dll
+E:\clg_files\sem 5\dotnet\EmployeeManagementApp\obj\Debug\net9.0\EmployeeManagementApp.sourcelink.json

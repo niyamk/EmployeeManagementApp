@@ -1,8 +1,6 @@
-namespace EmployeeManagementApp.Models
+namespace EmployeeManagementApp.Models;
+
+public class Clerk : Employee
 {
-    public class Clerk : Employee
-    {
-        public string DeskNumber { get; set; }
-        public override string Designation { get; protected set; } = "Clerk";
-    }
+    public required string DeskNumber { get; set; }
 }

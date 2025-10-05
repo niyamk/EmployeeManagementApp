@@ -1,24 +1,24 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace EmployeeManagementApp.Models
+namespace EmployeeManagementApp.Models;
+
+public class Employee
 {
-    public class Employee
-    {
-        public int Id { get; set; }
+    public int Id { get; set; }
 
-        [Required]
-        public string FirstName { get; set; }
+    [Required]
+    public required string FirstName { get; set; }
 
-        // The '?' makes the MiddleName property nullable
-        public string? MiddleName { get; set; }
+    public string? MiddleName { get; set; } // Nullable middle name
 
-        [Required]
-        public string LastName { get; set; }
+    [Required]
+    public required string LastName { get; set; }
 
-        public string Department { get; set; }
-        public DateTime DateOfJoining { get; set; }
+    [Required]
+    public required string Designation { get; set; }
+    
+    [Required]
+    public required string Department { get; set; }
 
-        // This property will be set by the derived classes
-        public virtual string Designation { get; protected set; } = "Employee";
-    }
+    public DateTime HireDate { get; set; }
 }

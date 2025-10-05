@@ -1,23 +1,22 @@
-using System.Threading.Tasks;
-using System.Collections.Generic;
+namespace EmployeeManagementApp.Services;
 
-namespace EmployeeManagementApp.Services
+public class CurrencyService
 {
-    public class CurrencyService
+    // This async method simulates fetching data from a web API
+    public async Task<Dictionary<string, decimal>> GetSalaryConversionRatesAsync()
     {
-        // Demonstrates an async method
-        public async Task<Dictionary<string, decimal>> GetSalaryConversionRatesAsync()
-        {
-            // Simulate a network delay of 1.5 seconds
-            await Task.Delay(1500);
+        // Simulate a network delay of 1.5 seconds
+        await Task.Delay(1500); 
 
-            // Return hardcoded data as if from an API
-            return new Dictionary<string, decimal>
-            {
-                { "USD", 0.012m },
-                { "EUR", 0.011m },
-                { "GBP", 0.0095m }
-            };
-        }
+        // Return dummy data
+        var rates = new Dictionary<string, decimal>
+        {
+            { "USD", 1.00m },
+            { "EUR", 0.92m },
+            { "GBP", 0.79m },
+            { "INR", 83.31m }
+        };
+
+        return rates;
     }
 }

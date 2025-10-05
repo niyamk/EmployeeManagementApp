@@ -1,29 +1,47 @@
 ﻿@{
     ViewData["Title"] = "Home Page";
-    // Retrieve data from ViewData
-    var greeting = ViewData["Greeting"] as string;
-    var bgImage = ViewData["BackgroundImage"] as string;
 }
-
 <style>
-    .hero-section {
-        background-image: url('@bgImage');
+    body {
+        background-image: url('https://images.unsplash.com/photo-1521737604893-d14cc237f11d?q=80&w=2070');
         background-size: cover;
         background-position: center;
-        height: 60vh;
         color: white;
-        text-shadow: 2px 2px 4px #000000;
+    }
+    .content-box {
+        background-color: rgba(0, 0, 0, 0.7);
+        padding: 20px;
+        border-radius: 10px;
+        margin-top: 50px;
     }
 </style>
 
-<div class="text-center rounded hero-section d-flex flex-column justify-content-center align-items-center">
-    <h1 class="display-4">@greeting</h1>
-    <p class="lead">Welcome to the Employee Management Portal.</p>
-    <a class="btn btn-primary btn-lg mt-3" asp-controller="Home" asp-action="Welcome">View Employee List</a>
-</div>
+<div class="text-center content-box">
+    <h1 class="display-4">@ViewBag.Greeting</h1>
+    <p>Welcome to the Employee Management Portal.</p>
+    
+    <p>
+        <a class="btn btn-primary" asp-controller="Home" asp-action="Welcome">View All Employees</a>
+        <a class="btn btn-secondary" asp-controller="Home" asp-action="MyView">About Our Company</a>
+        <a class="btn btn-info" asp-controller="Home" asp-action="Login">Login</a>
+    </p>
 
-<div class="mt-4">
-    <h5>Session & Cookie Info (For Demonstration)</h5>
-    <p>Your assigned Employee ID from session is: <strong>@Context.Session.GetString("CurrentEmployeeId")</strong></p>
-    <p>Your last login time from cookie was: <strong>@Context.Request.Cookies["LastLoginTime"]</strong></p>
+    <hr/>
+
+    <h4>Live Salary Conversion Rates:</h4>
+    @if (ViewBag.Rates != null)
+    {
+        <ul>
+            @foreach (var rate in ViewBag.Rates)
+            {
+                <li>1 USD = @rate.Value @rate.Key</li>
+            }
+        </ul>
+    }
+
+    <h4>Session and Cookie Data:</h4>
+    <p>
+        <strong>Employee ID from Session:</strong> @(ViewBag.EmployeeId ?? "Not Logged In") <br/>
+        <strong>Last Login from Cookie:</strong> @(ViewBag.LastLogin ?? "No cookie found")
+    </p>
 </div>

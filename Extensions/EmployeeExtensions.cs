@@ -1,20 +1,24 @@
 using EmployeeManagementApp.Models;
 
-namespace EmployeeManagementApp.Extensions
+namespace EmployeeManagementApp.Extensions;
+
+public static class EmployeeExtensions
 {
-    // Must be a static class
-    public static class EmployeeExtensions
+    public static int CalculateYearsOfExperience(this Employee employee)
     {
-        // The 'this' keyword makes it an extension method for the Employee class
-        public static int CalculateYearsOfExperience(this Employee employee)
+        if (employee.HireDate > DateTime.Now)
         {
-            if (employee.DateOfJoining > DateTime.Now)
-            {
-                return 0;
-            }
-            var timespan = DateTime.Now - employee.DateOfJoining;
-            // Calculate total years, rounding down
-            return (int)(timespan.TotalDays / 365.25);
+            return 0;
         }
+        
+        var years = DateTime.Now.Year - employee.HireDate.Year;
+        
+        // Adjust for cases where the anniversary hasn't happened yet this year
+        if (employee.HireDate.Date > DateTime.Now.Date.AddYears(-years))
+        {
+            years--;
+        }
+
+        return years;
     }
 }
